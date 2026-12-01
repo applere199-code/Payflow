@@ -194,7 +194,7 @@ router.patch('/:id', asyncHandler(async (req, res) => {
         userId: auth.user.id,
         action: 'client.updated',
         entityType: 'client',
-        entityId: req.params.id,
+        entityId: String(req.params.id),
         req,
     });
     res.json({ ok: true });
@@ -213,7 +213,7 @@ router.delete('/:id', asyncHandler(async (req, res) => {
             userId: auth.user.id,
             action: 'client.archived',
             entityType: 'client',
-            entityId: req.params.id,
+            entityId: String(req.params.id),
             metadata: { reason: 'has_invoices' },
             req,
         });
@@ -230,7 +230,7 @@ router.delete('/:id', asyncHandler(async (req, res) => {
         userId: auth.user.id,
         action: 'client.deleted',
         entityType: 'client',
-        entityId: req.params.id,
+        entityId: String(req.params.id),
         req,
     });
     res.json({ ok: true, archived: false });

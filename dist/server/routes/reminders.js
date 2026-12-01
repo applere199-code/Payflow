@@ -201,8 +201,8 @@ router.post('/:id/send', asyncHandler(async (req, res) => {
     });
     const result = await sendMail({ to: client.email, subject: template.subject, html: template.html });
     if (!result.sent) {
-        await auth.db.run(`UPDATE reminders SET error = ? WHERE id = ?`, [result.reason ?? 'Échec d’envoi', reminder.id]);
-        throw new ApiError(502, 'email_failed', result.reason ?? 'L’e-mail n’a pas pu être envoyé.');
+        await auth.db.run(`UPDATE reminders SET error = ? WHERE id = ?`, [result.error ?? 'Échec d’envoi', reminder.id]);
+        throw new ApiError(502, 'email_failed', result.error ?? 'L’e-mail n’a pas pu être envoyé.');
     }
     const now = nowIso();
     await auth.db.run(`UPDATE reminders SET status = 'sent', sent_at = ?, error = NULL WHERE id = ?`, [now, reminder.id]);

@@ -68,7 +68,7 @@ async function buildContext(db, orgId) {
     for (const expense of expenses) {
         expenseByCategory.set(expense.category, round2((expenseByCategory.get(expense.category) ?? 0) + Number(expense.amount)));
     }
-    const clientMap = new Map(clients.map((client) => [client.id, client.company || client.name]));
+    const clientMap = new Map(clients.map((client) => [String(client.id), String(client.company || client.name)]));
     const revenueByClient = new Map();
     for (const invoice of active) {
         const name = clientMap.get(invoice.client_id) ?? 'Client supprimé';

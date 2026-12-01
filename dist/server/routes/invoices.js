@@ -247,7 +247,7 @@ router.post('/', asyncHandler(async (req, res) => {
 }));
 router.get('/:id', asyncHandler(async (req, res) => {
     const auth = req.auth;
-    const detail = await getInvoiceDetail(auth.db, auth.org.id, req.params.id);
+    const detail = await getInvoiceDetail(auth.db, auth.org.id, String(req.params.id));
     res.json(detail);
 }));
 router.patch('/:id', asyncHandler(async (req, res) => {
