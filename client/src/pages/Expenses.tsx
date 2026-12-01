@@ -19,34 +19,21 @@ interface ExpenseRow {
 }
 
 const CATEGORIES = [
-  'logiciels',
-  'materiel',
-  'deplacements',
-  'repas',
-  'sous-traitance',
-  'loyer',
-  'marketing',
-  'formation',
-  'assurance',
-  'frais-bancaires',
-  'taxes',
-  'autre',
+  'Logiciels',
+  'Matériel',
+  'Déplacements',
+  'Repas',
+  'Loyer',
+  'Marketing',
+  'Sous-traitance',
+  'Formation',
+  'Assurances',
+  'Taxes et impôts',
+  'Banque',
+  'Autre',
 ];
 
-const CATEGORY_LABELS: Record<string, string> = {
-  logiciels: 'Logiciels & abonnements',
-  materiel: 'Matériel',
-  deplacements: 'Déplacements',
-  repas: 'Repas & réception',
-  'sous-traitance': 'Sous-traitance',
-  loyer: 'Loyer & charges',
-  marketing: 'Marketing & publicité',
-  formation: 'Formation',
-  assurance: 'Assurance',
-  'frais-bancaires': 'Frais bancaires',
-  taxes: 'Taxes & impôts',
-  autre: 'Autre',
-};
+const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(CATEGORIES.map((value) => [value, value]));
 
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -66,7 +53,7 @@ export default function Expenses() {
   const [saving, setSaving] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [form, setForm] = useState({
-    category: 'logiciels',
+    category: 'Logiciels',
     vendor: '',
     description: '',
     amount: 0,
@@ -114,7 +101,7 @@ export default function Expenses() {
       await api('/api/expenses', { body: payload });
       setOpen(false);
       setFile(null);
-      setForm({ category: 'logiciels', vendor: '', description: '', amount: 0, taxAmount: 0, expenseDate: todayIso() });
+      setForm({ category: 'Logiciels', vendor: '', description: '', amount: 0, taxAmount: 0, expenseDate: todayIso() });
       await load();
     } catch (err) {
       setError(errorMessage(err));
