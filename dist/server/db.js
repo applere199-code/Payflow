@@ -58,6 +58,14 @@ async function createSqliteDb() {
             stmt.free();
         }
     };
+    const flushNow = async () => {
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+        await pending;
+        await persist();
+    };
     return {
         dialect: 'sqlite',
         all,
@@ -76,16 +84,9 @@ async function createSqliteDb() {
             database.exec(sql);
             schedule();
         },
-        async flush() {
-            if (timer) {
-                clearTimeout(timer);
-                timer = null;
-            }
-            await pending;
-            await persist();
-        },
+        flush: flushNow,
         async close() {
-            await this.flush();
+            await flushNow();
             database.close();
         },
     };

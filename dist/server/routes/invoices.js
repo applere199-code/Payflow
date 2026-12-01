@@ -385,7 +385,7 @@ router.delete('/:id', asyncHandler(async (req, res) => {
 router.get('/:id/pdf', asyncHandler(async (req, res) => {
     const auth = req.auth;
     await checkQuota(auth, 'pdf_downloads');
-    const { detail, pdf } = await buildPdfData(auth, req.params.id);
+    const { detail, pdf } = await buildPdfData(auth, String(req.params.id));
     const buffer = await renderInvoicePdf(pdf);
     await bumpUsage(auth, 'pdf_downloads');
     await logActivity(auth.db, {
@@ -408,7 +408,7 @@ router.post('/:id/send', asyncHandler(async (req, res) => {
     if (!capabilities.email) {
         throw new ApiError(503, 'email_not_configured', 'L’envoi d’e-mails n’est pas encore activé : configurez SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS et SMTP_FROM.');
     }
-    const { detail, pdf } = await buildPdfData(auth, req.params.id);
+    const { detail, pdf } = await buildPdfData(auth, String(req.params.id));
     if (!detail.client.email) {
         throw new ApiError(400, 'missing_client_email', 'Ce client n’a pas d’adresse e-mail.');
     }
