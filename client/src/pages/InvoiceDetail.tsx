@@ -118,7 +118,7 @@ export default function InvoiceDetail() {
     try {
       await api('/api/payments', { body: payForm });
       setPayOpen(false);
-      setNotice('Paiement enregistré et rapproché de la facture.');
+      setNotice('Paiement enregistré en attente de confirmation dans l’onglet Paiements.');
       await load();
       await refresh();
     } catch (err) {
