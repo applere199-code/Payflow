@@ -1,0 +1,114 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-night-950: #0a1714;
+  --color-night-900: #10251f;
+  --color-night-800: #16332b;
+  --color-night-700: #1d4238;
+  --color-emerald-flow: #57d6a0;
+  --color-emerald-soft: #e6f9f1;
+  --color-mist: #f5f7f6;
+  --color-ink: #202a35;
+  --color-ink-soft: #5b6b78;
+  --color-line: #e4e9e7;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-xl2: 1.25rem;
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-mist text-ink antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
+  }
+  ::selection {
+    background: var(--color-emerald-flow);
+    color: var(--color-night-900);
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-emerald-flow);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .pf-card {
+    @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(16,37,31,0.04),0_8px_24px_-16px_rgba(16,37,31,0.18)];
+  }
+  .pf-input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60
+      transition focus:border-emerald-flow focus:ring-4 focus:ring-emerald-flow/15 focus:outline-none disabled:opacity-60;
+  }
+  .pf-label {
+    @apply mb-1.5 block text-xs font-semibold tracking-wide text-ink-soft uppercase;
+  }
+  .pf-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #c9d5d1 transparent;
+  }
+}
+
+@keyframes pf-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pf-pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-fade-up {
+  animation: pf-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pulse-soft {
+  animation: pf-pulse-soft 1.6s ease-in-out infinite;
+}
+
+.pf-grid-bg {
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(87, 214, 160, 0.16), transparent 45%),
+    radial-gradient(circle at 85% 0%, rgba(87, 214, 160, 0.1), transparent 40%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    56px 56px,
+    56px 56px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-pulse-soft {
+    animation: none;
+  }
+}
