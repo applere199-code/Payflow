@@ -20,11 +20,18 @@ export interface MailResult {
   error?: string;
 }
 
+export interface MailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType?: string;
+}
+
 export async function sendMail(options: {
   to: string;
   subject: string;
   html: string;
   text?: string;
+  attachments?: MailAttachment[];
 }): Promise<MailResult> {
   const tx = getTransporter();
   if (!tx) {
@@ -38,6 +45,7 @@ export async function sendMail(options: {
       subject: options.subject,
       html: options.html,
       text: options.text ?? options.html.replace(/<[^>]+>/g, ' '),
+      attachments: options.attachments,
     });
     return { sent: true };
   } catch (error) {
