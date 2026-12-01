@@ -85,16 +85,32 @@ export function CardTitle({
   );
 }
 
-export function Badge({ status, label }: { status: string; label?: string }) {
-  const style = STATUS_STYLES[status] ?? {
-    label: status,
-    className: 'bg-slate-100 text-slate-600 ring-slate-200',
-  };
+const BADGE_TONES: Record<string, string> = {
+  success: 'bg-emerald-50 text-[#1B6B4E] ring-emerald-200',
+  warning: 'bg-amber-50 text-amber-700 ring-amber-200',
+  danger: 'bg-rose-50 text-rose-700 ring-rose-200',
+  info: 'bg-sky-50 text-sky-700 ring-sky-200',
+  neutral: 'bg-slate-100 text-slate-600 ring-slate-200',
+};
+
+export function Badge({
+  status,
+  label,
+  tone,
+  children,
+}: {
+  status?: string;
+  label?: string;
+  tone?: string;
+  children?: ReactNode;
+}) {
+  const style = status ? STATUS_STYLES[status] : undefined;
+  const className = tone ? BADGE_TONES[tone] ?? BADGE_TONES.neutral : style?.className ?? BADGE_TONES.neutral;
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${style.className}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${className}`}
     >
-      {label ?? style.label}
+      {children ?? label ?? style?.label ?? status ?? ''}
     </span>
   );
 }
@@ -236,7 +252,28 @@ export function Modal({
   );
 }
 
-export function Progress({ used, limit, label }: { used: number; limit: number; label: string }) {
+export function Progress({
+  used = 0,
+  limit = -1,
+  label,
+  value,
+}: {
+  used?: number;
+  limit?: number;
+  label?: string;
+  value?: number;
+}) {
+  if (value !== undefined) {
+    const barRatio = Math.max(0, Math.min(1, value));
+    return (
+      <div className="h-1.5 overflow-hidden rounded-full bg-line">
+        <div
+          className={`h-full rounded-full transition-all ${barRatio >= 0.9 ? 'bg-rose-500' : 'bg-emerald-flow'}`}
+          style={{ width: `${Math.max(4, barRatio * 100)}%` }}
+        />
+      </div>
+    );
+  }
   const unlimited = limit < 0;
   const ratio = unlimited ? 0 : Math.min(1, limit === 0 ? 1 : used / limit);
   const critical = !unlimited && ratio >= 0.9;

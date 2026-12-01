@@ -60,6 +60,7 @@ export interface Session {
 interface AuthContextValue {
   session: Session | null;
   loading: boolean;
+  planName: string;
   refresh: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   signup: (input: { fullName: string; email: string; password: string; orgName: string }) => Promise<{
@@ -129,6 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       loading,
+      planName: session?.planName ?? 'FREE',
       refresh,
       login,
       signup,

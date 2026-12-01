@@ -262,7 +262,7 @@ export default function Dashboard() {
                         width={62}
                       />
                       <Tooltip
-                        formatter={(value: number) => money(value)}
+                        formatter={(value: unknown) => money(Number(value))}
                         contentStyle={{ borderRadius: 12, border: '1px solid #E4E9E7', fontSize: 12 }}
                       />
                       <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
@@ -306,7 +306,7 @@ export default function Dashboard() {
                         width={62}
                       />
                       <Tooltip
-                        formatter={(value: number) => money(value)}
+                        formatter={(value: unknown) => money(Number(value))}
                         contentStyle={{ borderRadius: 12, border: '1px solid #E4E9E7', fontSize: 12 }}
                       />
                       <Bar dataKey="expenses" name="Dépenses" fill="#10251F" radius={[6, 6, 0, 0]} maxBarSize={38} />

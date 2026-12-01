@@ -159,7 +159,12 @@ export default function Analytics() {
                     <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#5B6B78' }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: '#5B6B78' }} axisLine={false} tickLine={false} width={56} />
                     <Tooltip
-                      formatter={(value: number, name) => [money(value), name === 'revenue' ? 'CA facturé' : name === 'collected' ? 'Encaissé' : 'Dépenses']}
+                      formatter={(value: unknown, name: unknown) =>
+                        [
+                          money(Number(value)),
+                          name === 'revenue' ? 'CA facturé' : name === 'collected' ? 'Encaissé' : 'Dépenses',
+                        ] as [string, string]
+                      }
                       contentStyle={{ borderRadius: 12, border: '1px solid #E4E9E7', fontSize: 12 }}
                     />
                     <Legend formatter={(value) => (value === 'revenue' ? 'CA facturé' : value === 'collected' ? 'Encaissé' : 'Dépenses')} />
@@ -228,7 +233,7 @@ export default function Analytics() {
                           <Cell key={entry.category} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(value: number) => money(value)} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+                      <Tooltip formatter={(value: unknown) => money(Number(value))} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
                       <Legend formatter={(value) => <span className="text-xs text-ink-soft">{value}</span>} />
                     </PieChart>
                   </ResponsiveContainer>
@@ -244,7 +249,7 @@ export default function Analytics() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#E4E9E7" vertical={false} />
                     <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#5B6B78' }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 10, fill: '#5B6B78' }} axisLine={false} tickLine={false} width={56} />
-                    <Tooltip formatter={(value: number) => money(value)} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+                    <Tooltip formatter={(value: unknown) => money(Number(value))} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
                     <Bar dataKey="amount" fill="#57D6A0" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
