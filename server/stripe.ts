@@ -23,10 +23,6 @@ export function getStripe(): Stripe {
   return client;
 }
 
-export function priceIdFor(_plan: PlanId): string | null {
-  return null;
-}
-
 /** Montants exacts du catalogue (en centimes) — jamais de prix arbitraire. */
 export function amountFor(plan: PlanId): number {
   return Math.round(PLANS[plan].price * 100);

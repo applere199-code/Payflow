@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ChevronDown, Minus, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Sparkles, X } from 'lucide-react';
 
 type Value = boolean | string;
 
@@ -121,7 +121,7 @@ function Cell({ value }: { value: Value }) {
     );
   }
   if (value === false) {
-    return <Minus size={16} className="text-slate-300" />;
+    return <X size={16} strokeWidth={2.5} className="text-slate-300" />;
   }
   return <span className="text-xs font-medium text-ink">{value}</span>;
 }
@@ -201,7 +201,7 @@ export default function Pricing() {
               <ul className="mt-5 flex-1 space-y-2.5">
                 {plan.highlights.map((item) => (
                   <li key={item} className="flex items-start gap-2 text-[13px]">
-                    <Check size={15} className={`mt-0.5 shrink-0 ${featured ? 'text-emerald-flow' : 'text-emerald-flow'}`} />
+                    <Check size={15} className="mt-0.5 shrink-0 text-emerald-flow" />
                     <span className={featured ? 'text-white/85' : 'text-ink'}>{item}</span>
                   </li>
                 ))}
@@ -243,8 +243,8 @@ export default function Pricing() {
               </thead>
               <tbody>
                 {groups.map((group) => (
-                  <>
-                    <tr key={group} className="bg-mist/40">
+                  <Fragment key={group}>
+                    <tr className="bg-mist/40">
                       <td colSpan={4} className="px-4 py-2 text-[11px] font-bold tracking-wide text-ink-soft uppercase">
                         {group}
                       </td>
@@ -257,7 +257,7 @@ export default function Pricing() {
                         <td className="px-4 py-2.5 text-center"><Cell value={row.business} /></td>
                       </tr>
                     ))}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>
