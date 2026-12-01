@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Check, CreditCard, ExternalLink, Sparkles, Zap } from 'lucide-react';
 import { PageHeader } from '../components/Shell';
 import { Alert, Badge, Button, Card, CardTitle, EmptyState, Progress, Spinner } from '../components/ui';
@@ -48,6 +49,7 @@ const HIGHLIGHTS: Record<string, string[]> = {
 
 export default function Billing() {
   const { session, planName, refresh, hasFeature } = useAuth();
+  const [searchParams] = useSearchParams();
   const [status, setStatus] = useState<Status | null>(null);
   const [plans, setPlans] = useState<PlanInfo[]>([]);
   const [invoices, setInvoices] = useState<StripeInvoice[]>([]);
@@ -132,18 +134,33 @@ export default function Billing() {
     }
   };
 
+  // Offre choisie depuis la page Tarifs : le paiement démarre dès l’arrivée sur la page.
+  const intendedPlan = searchParams.get('plan');
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStarted.current || loading) return;
+    if (intendedPlan !== 'pro' && intendedPlan !== 'business') return;
+    if (!stripeConfigured) return;
+    if (status?.subscription.stripeSubscriptionId) return;
+    if ((session?.plan ?? 'free') === intendedPlan) return;
+    autoStarted.current = true;
+    void checkout(intendedPlan);
+  }, [intendedPlan, loading, stripeConfigured, status, session, checkout]);
+
   if (loading) return <Spinner label="Chargement de l’abonnement…" />;
 
   const currentPlan = session?.plan ?? 'free';
   const usage = session?.usage ?? {};
   const limits = session?.limits ?? {};
+  const subscribed = Boolean(status?.subscription.stripeSubscriptionId);
 
   const usageRows = [
     { label: 'Factures', used: usage.invoices ?? 0, limit: limits.maxInvoices ?? -1 },
     { label: 'Clients', used: usage.clients ?? 0, limit: limits.maxClients ?? -1 },
     { label: 'Dépenses', used: usage.expenses ?? 0, limit: limits.maxExpenses ?? -1 },
-    { label: 'Paiements', used: usage.payments ?? 0, limit: limits.maxPayments ?? -1 },
-    { label: 'PDF générés', used: usage.pdfDownloads ?? 0, limit: limits.maxPdfDownloads ?? -1 },
+    { label: 'Paiements', used: usage.transactions ?? 0, limit: limits.maxTransactions ?? -1 },
+    { label: 'PDF générés', used: usage.pdf_downloads ?? 0, limit: limits.maxPdfDownloads ?? -1 },
+    { label: 'Modifications de facture', used: usage.invoice_edits ?? 0, limit: limits.maxInvoiceEdits ?? -1 },
   ];
 
   return (
@@ -254,14 +271,20 @@ export default function Billing() {
                     className="mt-4 w-full"
                     variant={isCurrent ? 'outline' : 'primary'}
                     disabled={isCurrent || !stripeConfigured}
-                    loading={busy === plan.id}
-                    onClick={() => void checkout(plan.id as 'pro' | 'business')}
+                    loading={busy === plan.id || (busy === 'portal' && !isCurrent)}
+                    onClick={() => void (subscribed ? portal() : checkout(plan.id as 'pro' | 'business'))}
                   >
-                    {isCurrent ? 'Offre actuelle' : `Choisir ${plan.name}`}
+                    {isCurrent ? 'Offre actuelle' : subscribed ? 'Changer via le portail' : `Choisir ${plan.name}`}
                   </Button>
                 </Card>
               );
             })}
+          {subscribed ? (
+            <p className="text-[11px] leading-relaxed text-ink-soft sm:col-span-2">
+              Votre abonnement est géré par Stripe : le changement d’offre et les moyens de paiement s’effectuent
+              depuis le portail de facturation, sans créer de second abonnement.
+            </p>
+          ) : null}
         </div>
       </div>
 

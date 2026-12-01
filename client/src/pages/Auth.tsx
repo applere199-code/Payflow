@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, Mail, ShieldCheck } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -169,10 +169,14 @@ export function Signup() {
         email: form.email.trim(),
         password: form.password,
       });
+      const target = plan === 'pro' || plan === 'business' ? `/app/abonnement?plan=${plan}` : '/app';
       if (result.verificationLink) {
-        navigate('/verifier-email?pending=1', { replace: true, state: { link: result.verificationLink } });
+        navigate('/verifier-email?pending=1', {
+          replace: true,
+          state: { link: result.verificationLink, next: target },
+        });
       } else {
-        navigate('/app', { replace: true });
+        navigate(target, { replace: true });
       }
     } catch (err) {
       setError(errorMessage(err));
@@ -380,6 +384,8 @@ export function ResetPassword() {
 export function VerifyEmail() {
   const [search] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const next = (location.state as { next?: string } | null)?.next ?? '/app';
   const { session, refresh } = useAuth();
   const [state, setState] = useState<'idle' | 'loading' | 'ok' | 'error'>(search.get('token') ? 'loading' : 'idle');
   const [message, setMessage] = useState('');
@@ -461,7 +467,7 @@ export function VerifyEmail() {
         ) : null}
 
         {session ? (
-          <Button onClick={() => navigate('/app')} className="w-full">
+          <Button onClick={() => navigate(next)} className="w-full">
             Continuer vers mon espace
           </Button>
         ) : null}
