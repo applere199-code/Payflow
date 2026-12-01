@@ -74,6 +74,15 @@ async function createSqliteDb(): Promise<Db> {
     }
   };
 
+  const flushNow = async (): Promise<void> => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    await pending;
+    await persist();
+  };
+
   return {
     dialect: 'sqlite',
     all,
@@ -91,16 +100,9 @@ async function createSqliteDb(): Promise<Db> {
       database.exec(sql);
       schedule();
     },
-    async flush(): Promise<void> {
-      if (timer) {
-        clearTimeout(timer);
-        timer = null;
-      }
-      await pending;
-      await persist();
-    },
+    flush: flushNow,
     async close(): Promise<void> {
-      await this.flush();
+      await flushNow();
       database.close();
     },
   };

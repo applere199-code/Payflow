@@ -32,19 +32,19 @@ const KIND_INSTRUCTIONS: Record<AnalysisKind, string> = {
 
 /** Agrégats réels calculés en base — seule source autorisée pour l'IA. */
 async function buildContext(db: any, orgId: string) {
-  const invoices = await db.all<any>(
+  const invoices = await db.all(
     `SELECT id, number, status, issue_date, due_date, total, amount_paid, client_id FROM invoices WHERE org_id = ?`,
     [orgId],
   );
-  const expenses = await db.all<any>(
+  const expenses = await db.all(
     `SELECT category, amount, expense_date, vendor FROM expenses WHERE org_id = ?`,
     [orgId],
   );
-  const payments = await db.all<any>(
+  const payments = await db.all(
     `SELECT amount, paid_at, created_at FROM payments WHERE org_id = ? AND status = 'confirmed'`,
     [orgId],
   );
-  const clients = await db.all<any>(`SELECT id, name, company FROM clients WHERE org_id = ?`, [orgId]);
+  const clients = await db.all(`SELECT id, name, company FROM clients WHERE org_id = ?`, [orgId]);
 
   const today = isoDate();
   const active = invoices.filter((invoice: any) => invoice.status !== 'canceled');
@@ -135,7 +135,7 @@ router.get(
   '/insights',
   asyncHandler(async (req, res) => {
     const auth = req.auth!;
-    const rows = await auth.db.all<any>(
+    const rows = await auth.db.all(
       `SELECT id, kind, prompt_summary, content, model, created_at FROM ai_insights
         WHERE org_id = ? ORDER BY created_at DESC LIMIT 30`,
       [auth.org.id],
