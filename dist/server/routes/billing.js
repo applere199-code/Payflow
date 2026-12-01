@@ -5,7 +5,7 @@ import { capabilities, config } from '../config.js';
 import { nowIso } from '../db.js';
 import { ApiError, asyncHandler, parseBody } from '../http.js';
 import { logActivity } from '../log.js';
-import { PLANS, normalizePlan } from '../plans.js';
+import { PLANS } from '../plans.js';
 import { baseUrl } from '../present.js';
 import { amountFor, createCheckoutSession, getStripe, stripeConfigured } from '../stripe.js';
 const router = Router();
@@ -44,7 +44,10 @@ router.post('/checkout', requireAuth, asyncHandler(async (req, res) => {
         throw new ApiError(403, 'forbidden', 'Seul le propriétaire de l’entreprise peut gérer l’abonnement.');
     }
     const body = parseBody(z.object({ plan: z.enum(['pro', 'business']) }), req.body);
-    const row = await auth.db.get(`SELECT stripe_customer_id FROM subscriptions WHERE org_id = ?`, [auth.org.id]);
+    const row = await auth.db.get(`SELECT stripe_customer_id, stripe_subscription_id, status FROM subscriptions WHERE org_id = ?`, [auth.org.id]);
+    if (row?.stripe_subscription_id && ACTIVE_STATUSES.has(String(row.status))) {
+        throw new ApiError(409, 'already_subscribed', 'Un abonnement payant est déjà actif : le changement d’offre s’effectue depuis le portail de facturation Stripe.');
+    }
     const root = baseUrl(req);
     const { url, customerId } = await createCheckoutSession({
         orgId: auth.org.id,
@@ -137,8 +140,7 @@ router.get('/invoices', requireAuth, asyncHandler(async (req, res) => {
 }));
 const ACTIVE_STATUSES = new Set(['active', 'trialing']);
 function planFromMetadata(value) {
-    const plan = typeof value === 'string' ? normalizePlan(value) : null;
-    return plan;
+    return value === 'pro' || value === 'business' ? value : null;
 }
 async function upsertSubscriptionByCustomer(customerId, patch) {
     const { getDb } = await import('../db.js');
@@ -146,7 +148,7 @@ async function upsertSubscriptionByCustomer(customerId, patch) {
     const row = await db.get(`SELECT * FROM subscriptions WHERE stripe_customer_id = ?`, [customerId]);
     if (!row)
         return null;
-    await db.run(`UPDATE subscriptions SET plan = ?, status = ?, stripe_subscription_id = COALESCE(?, stripe_subscription_id),
+    await db.run(`UPDATE subscriptions SET plan = COALESCE(?, plan), status = ?, stripe_subscription_id = COALESCE(?, stripe_subscription_id),
        current_period_end = COALESCE(?, current_period_end), cancel_at_period_end = ?, updated_at = ?
      WHERE org_id = ?`, [
         patch.plan,
@@ -202,7 +204,7 @@ export async function handleStripeWebhook(req, res) {
             case 'customer.subscription.created':
             case 'customer.subscription.updated': {
                 const subscription = event.data.object;
-                const plan = planFromMetadata(subscription.metadata?.plan) ?? 'pro';
+                const plan = planFromMetadata(subscription.metadata?.plan);
                 const active = ACTIVE_STATUSES.has(subscription.status);
                 await upsertSubscriptionByCustomer(String(subscription.customer), {
                     plan: active ? plan : 'free',
@@ -229,7 +231,7 @@ export async function handleStripeWebhook(req, res) {
                 const invoice = event.data.object;
                 if (invoice.customer) {
                     await upsertSubscriptionByCustomer(String(invoice.customer), {
-                        plan: 'pro',
+                        plan: null,
                         status: 'past_due',
                     });
                 }

@@ -15,9 +15,6 @@ export function getStripe() {
     }
     return client;
 }
-export function priceIdFor(_plan) {
-    return null;
-}
 /** Montants exacts du catalogue (en centimes) — jamais de prix arbitraire. */
 export function amountFor(plan) {
     return Math.round(PLANS[plan].price * 100);
