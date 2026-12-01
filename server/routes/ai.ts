@@ -47,12 +47,12 @@ async function buildContext(db: any, orgId: string) {
   const clients = await db.all<any>(`SELECT id, name, company FROM clients WHERE org_id = ?`, [orgId]);
 
   const today = isoDate();
-  const active = invoices.filter((invoice) => invoice.status !== 'canceled');
-  const billed = round2(active.reduce((sum, invoice) => sum + Number(invoice.total), 0));
-  const collected = round2(active.reduce((sum, invoice) => sum + Number(invoice.amount_paid), 0));
+  const active = invoices.filter((invoice: any) => invoice.status !== 'canceled');
+  const billed = round2(active.reduce((sum: number, invoice: any) => sum + Number(invoice.total), 0));
+  const collected = round2(active.reduce((sum: number, invoice: any) => sum + Number(invoice.amount_paid), 0));
   const outstanding = active
-    .filter((invoice) => invoice.status === 'sent' || invoice.status === 'overdue')
-    .map((invoice) => ({
+    .filter((invoice: any) => invoice.status === 'sent' || invoice.status === 'overdue')
+    .map((invoice: any) => ({
       number: invoice.number,
       dueDate: invoice.due_date,
       remaining: round2(Number(invoice.total) - Number(invoice.amount_paid)),
@@ -91,7 +91,9 @@ async function buildContext(db: any, orgId: string) {
     );
   }
 
-  const clientMap = new Map(clients.map((client) => [client.id, client.company || client.name]));
+  const clientMap = new Map<string, string>(
+    clients.map((client: any) => [String(client.id), String(client.company || client.name)] as [string, string]),
+  );
   const revenueByClient = new Map<string, number>();
   for (const invoice of active) {
     const name = clientMap.get(invoice.client_id) ?? 'Client supprimé';
@@ -106,10 +108,10 @@ async function buildContext(db: any, orgId: string) {
       facture_ttc: billed,
       encaisse: collected,
       encours: round2(billed - collected),
-      depenses: round2(expenses.reduce((sum, expense) => sum + Number(expense.amount), 0)),
-      marge: round2(billed - expenses.reduce((sum, expense) => sum + Number(expense.amount), 0)),
+      depenses: round2(expenses.reduce((sum: number, expense: any) => sum + Number(expense.amount), 0)),
+      marge: round2(billed - expenses.reduce((sum: number, expense: any) => sum + Number(expense.amount), 0)),
     },
-    factures_impayees: outstanding.sort((a, b) => b.daysLate - a.daysLate).slice(0, 10),
+    factures_impayees: outstanding.sort((a: any, b: any) => b.daysLate - a.daysLate).slice(0, 10),
     evolution_mensuelle: months.map(([month, values]) => ({ mois: month, ...values })),
     depenses_par_categorie: [...expenseByCategory.entries()].map(([categorie, total]) => ({ categorie, total })),
     top_clients: [...revenueByClient.entries()]

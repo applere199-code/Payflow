@@ -47,9 +47,9 @@ function defaultMessage(options: {
 }
 
 async function invoiceContext(db: any, orgId: string, invoiceId: string) {
-  const invoice = await db.get<any>(`SELECT * FROM invoices WHERE id = ? AND org_id = ?`, [invoiceId, orgId]);
+  const invoice = await db.get(`SELECT * FROM invoices WHERE id = ? AND org_id = ?`, [invoiceId, orgId]);
   if (!invoice) throw new ApiError(404, 'not_found', 'Facture introuvable.');
-  const client = await db.get<any>(`SELECT * FROM clients WHERE id = ?`, [invoice.client_id]);
+  const client = await db.get(`SELECT * FROM clients WHERE id = ?`, [invoice.client_id]);
   return { invoice, client };
 }
 
@@ -257,8 +257,8 @@ router.post(
     });
     const result = await sendMail({ to: client.email, subject: template.subject, html: template.html });
     if (!result.sent) {
-      await auth.db.run(`UPDATE reminders SET error = ? WHERE id = ?`, [result.reason ?? 'Échec d’envoi', reminder.id]);
-      throw new ApiError(502, 'email_failed', result.reason ?? 'L’e-mail n’a pas pu être envoyé.');
+      await auth.db.run(`UPDATE reminders SET error = ? WHERE id = ?`, [result.error ?? 'Échec d’envoi', reminder.id]);
+      throw new ApiError(502, 'email_failed', result.error ?? 'L’e-mail n’a pas pu être envoyé.');
     }
     const now = nowIso();
     await auth.db.run(`UPDATE reminders SET status = 'sent', sent_at = ?, error = NULL WHERE id = ?`, [now, reminder.id]);
