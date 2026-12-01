@@ -1,22 +1,29 @@
-import type { ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Shell } from './components/Shell';
 import { useAuth } from './lib/auth';
-import Landing from './pages/Landing';
-import Pricing from './pages/Pricing';
-import { ForgotPassword, Login, ResetPassword, Signup, VerifyEmail } from './pages/Auth';
-import Dashboard from './pages/Dashboard';
-import Invoices from './pages/Invoices';
-import InvoiceEditor from './pages/InvoiceEditor';
-import InvoiceDetail from './pages/InvoiceDetail';
-import Clients from './pages/Clients';
-import Expenses from './pages/Expenses';
-import Payments from './pages/Payments';
-import Analytics from './pages/Analytics';
-import Assistant from './pages/Assistant';
-import Automations from './pages/Automations';
-import Billing from './pages/Billing';
-import Settings from './pages/Settings';
+
+// Pages publiques et application chargées à la demande : le bundle initial reste léger.
+const Landing = lazy(() => import('./pages/Landing'));
+const Pricing = lazy(() => import('./pages/Pricing'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Invoices = lazy(() => import('./pages/Invoices'));
+const InvoiceEditor = lazy(() => import('./pages/InvoiceEditor'));
+const InvoiceDetail = lazy(() => import('./pages/InvoiceDetail'));
+const Clients = lazy(() => import('./pages/Clients'));
+const Expenses = lazy(() => import('./pages/Expenses'));
+const Payments = lazy(() => import('./pages/Payments'));
+const Analytics = lazy(() => import('./pages/Analytics'));
+const Assistant = lazy(() => import('./pages/Assistant'));
+const Automations = lazy(() => import('./pages/Automations'));
+const Billing = lazy(() => import('./pages/Billing'));
+const Settings = lazy(() => import('./pages/Settings'));
+
+const Login = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Login })));
+const Signup = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Signup })));
+const ForgotPassword = lazy(() => import('./pages/Auth').then((m) => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import('./pages/Auth').then((m) => ({ default: m.ResetPassword })));
+const VerifyEmail = lazy(() => import('./pages/Auth').then((m) => ({ default: m.VerifyEmail })));
 
 function BootScreen() {
   return (
@@ -39,38 +46,40 @@ function Protected({ children }: { children: ReactNode }) {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route path="/tarifs" element={<Pricing />} />
-      <Route path="/connexion" element={<Login />} />
-      <Route path="/inscription" element={<Signup />} />
-      <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
-      <Route path="/reinitialiser" element={<ResetPassword />} />
-      <Route path="/verifier-email" element={<VerifyEmail />} />
-      <Route
-        path="/app"
-        element={
-          <Protected>
-            <Shell>
-              <Outlet />
-            </Shell>
-          </Protected>
-        }
-      >
-        <Route index element={<Dashboard />} />
-        <Route path="factures" element={<Invoices />} />
-        <Route path="factures/nouvelle" element={<InvoiceEditor />} />
-        <Route path="factures/:id" element={<InvoiceDetail />} />
-        <Route path="clients" element={<Clients />} />
-        <Route path="depenses" element={<Expenses />} />
-        <Route path="paiements" element={<Payments />} />
-        <Route path="statistiques" element={<Analytics />} />
-        <Route path="ai" element={<Assistant />} />
-        <Route path="automatisations" element={<Automations />} />
-        <Route path="abonnement" element={<Billing />} />
-        <Route path="parametres" element={<Settings />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <Suspense fallback={<BootScreen />}>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/tarifs" element={<Pricing />} />
+        <Route path="/connexion" element={<Login />} />
+        <Route path="/inscription" element={<Signup />} />
+        <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
+        <Route path="/reinitialiser" element={<ResetPassword />} />
+        <Route path="/verifier-email" element={<VerifyEmail />} />
+        <Route
+          path="/app"
+          element={
+            <Protected>
+              <Shell>
+                <Outlet />
+              </Shell>
+            </Protected>
+          }
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="factures" element={<Invoices />} />
+          <Route path="factures/nouvelle" element={<InvoiceEditor />} />
+          <Route path="factures/:id" element={<InvoiceDetail />} />
+          <Route path="clients" element={<Clients />} />
+          <Route path="depenses" element={<Expenses />} />
+          <Route path="paiements" element={<Payments />} />
+          <Route path="statistiques" element={<Analytics />} />
+          <Route path="ai" element={<Assistant />} />
+          <Route path="automatisations" element={<Automations />} />
+          <Route path="abonnement" element={<Billing />} />
+          <Route path="parametres" element={<Settings />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
