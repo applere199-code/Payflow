@@ -158,6 +158,13 @@ export function Signup() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const chosenPlan =
+    plan === 'pro'
+      ? { name: 'PRO', price: '20,99 €/mois' }
+      : plan === 'business'
+        ? { name: 'BUSINESS MAX', price: '30,99 €/mois' }
+        : null;
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setError('');
@@ -188,9 +195,11 @@ export function Signup() {
   return (
     <AuthLayout
       title="Créer votre compte"
-      subtitle={plan === 'pro' || plan === 'business'
-        ? 'Votre espace est créé en plan FREE : vous pourrez activer votre abonnement depuis la page Abonnement.'
-        : 'Gratuit, sans carte bancaire.'}
+      subtitle={
+        chosenPlan
+          ? `Offre ${chosenPlan.name} sélectionnée (${chosenPlan.price}) : vous l’activerez juste après la création de votre compte.`
+          : 'Gratuit, sans carte bancaire.'
+      }
       footer={
         <>
           Déjà inscrit ?{' '}
@@ -201,6 +210,11 @@ export function Signup() {
       }
     >
       <form onSubmit={onSubmit} className="space-y-4">
+        {chosenPlan ? (
+          <p className="rounded-xl border border-emerald-flow/30 bg-emerald-flow/10 px-3 py-2 text-[12px] font-medium text-night-900">
+            Offre choisie : {chosenPlan.name} — {chosenPlan.price}. Sans engagement, résiliable à tout moment.
+          </p>
+        ) : null}
         <Field label="Nom complet">
           <Input
             required
