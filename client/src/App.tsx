@@ -1,6 +1,7 @@
 import { Suspense, lazy, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Shell } from './components/Shell';
+import { HackerMode } from './components/HackerMode';
 import { useAuth } from './lib/auth';
 
 // Pages publiques et application chargées à la demande : le bundle initial reste léger.
@@ -80,6 +81,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <HackerMode />
     </Suspense>
   );
 }

@@ -31,6 +31,8 @@ export const config = {
     baseUrl: env('OPENAI_BASE_URL', 'https://api.openai.com/v1').replace(/\/+$/, ''),
     model: env('OPENAI_MODEL', 'gpt-4o-mini'),
   },
+  /** Déblocage propriétaire : 'pro' ou 'business' force l'offre pour toutes les entreprises. */
+  planOverride: env('PLAN_OVERRIDE').toLowerCase(),
 };
 
 export const capabilities = {

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, ApiError } from './api';
+import { useDemo } from './demo';
 
 export interface SessionUser {
   id: string;
@@ -78,6 +79,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const demo = useDemo();
 
   const refresh = useCallback(async () => {
     try {
@@ -126,25 +128,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Aperçu « mode hacker » : le plan affiché peut être premium sans toucher à l'abonnement réel.
+  const viewSession = useMemo<Session | null>(() => {
+    if (!session || !demo.preview) return session;
+    return {
+      ...session,
+      plan: demo.preview.plan,
+      planName: demo.preview.planName,
+      limits: demo.preview.limits,
+      features: demo.preview.features,
+    };
+  }, [session, demo.preview]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
-      session,
+      session: viewSession,
       loading,
-      planName: session?.planName ?? 'FREE',
+      planName: viewSession?.planName ?? 'FREE',
       refresh,
       login,
       signup,
       logout,
-      hasFeature: (key: string) => Boolean(session?.features?.[key]),
+      hasFeature: (key: string) => Boolean(viewSession?.features?.[key]),
       remaining: (metric: string) => {
-        if (!session) return 0;
-        const limit = session.limits[`max${metric[0].toUpperCase()}${metric.slice(1)}` as string];
-        const used = session.usage?.[metric] ?? 0;
+        if (!viewSession) return 0;
+        const limit = viewSession.limits[`max${metric[0].toUpperCase()}${metric.slice(1)}` as string];
+        const used = viewSession.usage?.[metric] ?? 0;
         if (typeof limit !== 'number' || limit < 0) return Number.POSITIVE_INFINITY;
         return Math.max(0, limit - used);
       },
     }),
-    [session, loading, refresh, login, signup, logout],
+    [viewSession, loading, refresh, login, signup, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -17,6 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
+import { useDemo } from '../lib/demo';
 import { initials } from '../lib/format';
 
 const NAV = [
@@ -40,6 +41,7 @@ const PLAN_BADGE: Record<string, string> = {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { session, logout } = useAuth();
+  const demo = useDemo();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -109,6 +111,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <span className="text-[10px] tracking-wide text-white/50 uppercase">Abonnement</span>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${PLAN_BADGE[session.plan]}`}>
                   {session.planName}
+                  {demo.preview ? ' · démo' : ''}
                 </span>
               </div>
               <Link
@@ -153,7 +156,32 @@ export function Shell({ children }: { children: ReactNode }) {
             {session.org.name}
           </span>
         </header>
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {demo.preview ? (
+            <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-emerald-flow/40 bg-night-900 px-3.5 py-2.5 text-[12px] text-white">
+              <span className="rounded bg-emerald-flow px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wide text-night-900">
+                MODE HACKER
+              </span>
+              <span className="min-w-0 flex-1">
+                Aperçu <strong>{demo.preview.planName}</strong> ({demo.preview.price}) — démo locale, aucune
+                facturation. Les quotas et autorisations du serveur restent appliqués.
+              </span>
+              <button
+                onClick={demo.openPanel}
+                className="rounded-lg border border-white/20 px-2 py-1 text-[11px] font-semibold hover:bg-white/10"
+              >
+                Changer
+              </button>
+              <button
+                onClick={demo.exit}
+                className="rounded-lg bg-emerald-flow px-2 py-1 text-[11px] font-bold text-night-900 hover:brightness-105"
+              >
+                Quitter
+              </button>
+            </div>
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );

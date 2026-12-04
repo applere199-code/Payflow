@@ -8,6 +8,7 @@ import '@fontsource/inter/700.css';
 import './styles.css';
 import App from './App';
 import { AuthProvider } from './lib/auth';
+import { DemoProvider } from './lib/demo';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Élément racine introuvable');
@@ -15,9 +16,11 @@ if (!container) throw new Error('Élément racine introuvable');
 createRoot(container).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <DemoProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </DemoProvider>
     </BrowserRouter>
   </StrictMode>,
 );

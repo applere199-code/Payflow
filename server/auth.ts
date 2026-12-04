@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
+import { config } from './config.js';
 import { getDb, nowIso, uid, type Db } from './db.js';
 import { ApiError, clientIp } from './http.js';
 import {
@@ -339,6 +340,13 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
         ? normalizePlan(subscription.plan)
         : 'free';
 
+    // Déblocage propriétaire (PLAN_OVERRIDE) : prioritaire sur l'abonnement Stripe.
+    const overridePlan: PlanId | null =
+      config.planOverride === 'pro' || config.planOverride === 'business'
+        ? (config.planOverride as PlanId)
+        : null;
+    const effectivePlan: PlanId = overridePlan ?? activePlan;
+
     if (Date.now() - new Date(session.last_seen_at).getTime() > 5 * 60 * 1000) {
       await db.run(`UPDATE user_sessions SET last_seen_at = ? WHERE id = ?`, [nowIso(), session.id]);
     }
@@ -349,8 +357,8 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
       org,
       organizations: memberships,
       role: selected.role,
-      plan: activePlan,
-      limits: planLimits(activePlan),
+      plan: effectivePlan,
+      limits: planLimits(effectivePlan),
       subscription,
       sessionId: session.id,
     };
